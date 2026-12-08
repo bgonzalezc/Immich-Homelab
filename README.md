@@ -4,6 +4,10 @@ Nube privada de fotografías autoalojada utilizando Immich, Docker, PostgreSQL y
 
 Este proyecto documenta la implementación, monitorización y administración de un servidor privado de fotografías ejecutado en Windows 11. El sistema permite respaldar fotografías y videos desde dispositivos móviles mediante la red local, manteniendo los archivos bajo control del usuario.
 
+![Dashboard de monitorización de Immich Homelab](docs/dashboard.png)
+
+*Dashboard web del proyecto (versión inicial), mostrado con datos de ejemplo.*
+
 ## Objetivos del proyecto
 
 - Crear una alternativa privada a servicios tradicionales de almacenamiento fotográfico en la nube.
@@ -50,6 +54,8 @@ Este proyecto documenta la implementación, monitorización y administración de
 - Valkey
 - PowerShell
 - Programador de tareas de Windows
+- Python y Flask (dashboard)
+- Chart.js (gráficos)
 - WSL2
 - Git
 - Windows 11
@@ -108,6 +114,21 @@ data/almacenamiento.csv
 ```
 
 La carpeta `data/` está excluida de Git para evitar publicar información generada por cada instalación.
+
+## Dashboard web (en desarrollo)
+
+La carpeta `dashboard/` contiene una aplicación web en **Flask** que lee el historial `data/almacenamiento.csv` y lo muestra con tarjetas de resumen, un gráfico de la evolución de la biblioteca (Chart.js) y la capacidad del disco.
+
+Ejecución:
+
+```powershell
+pip install flask
+python dashboard/app.py
+```
+
+Luego abrir `http://localhost:5000`. Los datos también están disponibles en formato JSON en `http://localhost:5000/api/almacenamiento`.
+
+Si todavía no existe el historial, el dashboard lo indica en vez de mostrar datos. El panel de servicios aún muestra estados fijos; conectarlo con `health-check.ps1` es una de las próximas mejoras.
 
 ## Configuración local
 
@@ -240,7 +261,13 @@ immich-homelab/
 │   ├── instalar-monitoreo.ps1
 │   └── desinstalar-monitoreo.ps1
 │
+├── dashboard/
+│   ├── app.py                  # Servidor Flask y API /api/almacenamiento
+│   ├── templates/index.html
+│   └── static/                 # Estilos y gráficos (dashboard.js)
+│
 ├── docs/
+│   └── dashboard.png           # Captura del dashboard
 │
 ├── data/                       # Generado localmente e ignorado por Git
 │
@@ -297,6 +324,7 @@ Actualmente se encuentran operativos:
 - Monitor de estado del servidor.
 - Monitor de almacenamiento.
 - Historial de métricas.
+- Dashboard web con el historial de almacenamiento (versión inicial).
 - Estimación del crecimiento del almacenamiento.
 - Monitorización automática mediante el Programador de tareas de Windows.
 
@@ -305,8 +333,7 @@ Actualmente se encuentran operativos:
 Entre las siguientes mejoras previstas se encuentran:
 
 - Utilizar promedios de varias mediciones para mejorar las estimaciones de crecimiento.
-- Crear gráficos históricos del almacenamiento.
-- Desarrollar un dashboard de monitorización.
+- Completar el dashboard: estado real de los servicios y alertas.
 - Implementar alertas por poco espacio disponible.
 - Automatizar respaldos de PostgreSQL.
 - Incorporar un segundo dispositivo físico para copias de seguridad.
