@@ -31,7 +31,8 @@ def cargar_mediciones():
                     "libre": float(fila["DiscoLibreGB"].replace(",", ".")),
                     "estado": fila["Estado"]
                 })
-            except (ValueError, KeyError):
+            except (ValueError, KeyError, AttributeError, TypeError):
+                # Fila incompleta o con valores no numéricos: se omite
                 continue
 
     return mediciones
