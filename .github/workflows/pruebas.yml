@@ -1,0 +1,40 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dashboard:
+    name: Dashboard (Flask)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install flask
+      - name: Ejecutar las pruebas
+        run: python -m unittest discover -s tests -v
+
+  powershell:
+    name: Scripts PowerShell (sintaxis)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analizar cada script sin ejecutarlo
+        shell: pwsh
+        run: |
+          $fallos = 0
+          foreach ($archivo in Get-ChildItem scripts -Filter *.ps1) {
+            $tokens = $null; $errores = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($archivo.FullName, [ref]$tokens, [ref]$errores) | Out-Null
+            if ($errores.Count -gt 0) {
+              $fallos++
+              $errores | ForEach-Object { Write-Host "::error file=scripts/$($archivo.Name),line=$($_.Extent.StartLineNumber)::$($_.Message)" }
+            } else {
+              Write-Host "OK  $($archivo.Name)"
+            }
+          }
+          exit $fallos

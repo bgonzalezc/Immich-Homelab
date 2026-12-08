@@ -1,5 +1,7 @@
 # Immich Homelab
 
+[![Pruebas](https://github.com/bgonzalezc/Immich-Homelab/actions/workflows/pruebas.yml/badge.svg)](https://github.com/bgonzalezc/Immich-Homelab/actions/workflows/pruebas.yml)
+
 Nube privada de fotografías autoalojada utilizando Immich, Docker, PostgreSQL y PowerShell.
 
 Este proyecto documenta la implementación, monitorización y administración de un servidor privado de fotografías ejecutado en Windows 11. El sistema permite respaldar fotografías y videos desde dispositivos móviles mediante la red local, manteniendo los archivos bajo control del usuario.
@@ -127,6 +129,12 @@ python dashboard/app.py
 ```
 
 Luego abrir `http://localhost:5000`. Los datos también están disponibles en formato JSON en `http://localhost:5000/api/almacenamiento`.
+
+Pruebas automáticas (también corren en GitHub Actions en cada push, junto con un análisis de sintaxis de los scripts PowerShell):
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 Si todavía no existe el historial, el dashboard lo indica en vez de mostrar datos. El panel de servicios aún muestra estados fijos; conectarlo con `health-check.ps1` es una de las próximas mejoras.
 
@@ -266,8 +274,13 @@ immich-homelab/
 │   ├── templates/index.html
 │   └── static/                 # Estilos y gráficos (dashboard.js)
 │
+├── tests/
+│   └── test_dashboard.py       # Pruebas de las rutas y de la lectura del CSV
+│
 ├── docs/
 │   └── dashboard.png           # Captura del dashboard
+│
+├── .github/workflows/pruebas.yml  # Integración continua
 │
 ├── data/                       # Generado localmente e ignorado por Git
 │
@@ -311,6 +324,7 @@ Este proyecto permite adquirir experiencia práctica en:
 - Estrategias de respaldo.
 - Recuperación ante fallos.
 - Git y GitHub.
+- Pruebas automatizadas e integración continua (GitHub Actions).
 - Servicios autoalojados.
 
 ## Estado del proyecto
